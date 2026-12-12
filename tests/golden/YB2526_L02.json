@@ -1,0 +1,15 @@
+{
+  "_说明": "YB2526 工位2（L02，旧机型名 YB2518-L02，工序：超焊）。由旧版 sqllite/plctcp.cpp parsePlc2518L2 换算：该工位旧版只维护 CurrentID、items 恒为空（产能上报整段被注释），即「只回写 PLC、不产出明细/产能数据」。新程序要求 slots 非空，故保留一个无 fields 的空槽；preIdOffset 与 idOffset 指向同一寄存器（@10），「新数据判定」要求 preID != ID，二者恒等 → 永不产条，与旧版行为一致。ID 照常写入 CurrentID（idIndex=0）供结果回写使用。若旧版其实有字段未迁移过来，在此补 fields 并把 preIdOffset 改回 0 即可。",
+  "name": "超焊",
+  "minLength": 150,
+  "slots": [
+    {
+      "idIndex": 0,
+      "preIdOffset": 10,
+      "idOffset": 10,
+      "codeLenOffset": 12,
+      "codeOffset": 14,
+      "fields": []
+    }
+  ]
+}

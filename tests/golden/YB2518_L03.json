@@ -1,0 +1,42 @@
+{
+  "_说明": "YB2518 电功能（L03）：单槽位，不写 M01。A15 = 电流（word@66）、A16 = 电阻（float@46）、A17 = 同心度（float@50）、A18 = 上塑胶同心度（float@54），三者小数位均 3。ELEC_OK（word@68）< 1 判电功能 NG，改落 MES_YB2518_L04 表并只保留 A15/A16 —— 与旧实现一致：A16 在判定之前写入，NG 时同样入库；A17/A18 只在上限合格时写。ELEC_OK 本身 store=false，只做条件判定不入库。旧代码注释掉的高度值（float@58）本机型不使用。",
+  "name": "YB2518-L03 电功能",
+  "minLength": 150,
+  "slots": [
+    {
+      "idIndex": 0,
+      "preIdOffset": 0,
+      "idOffset": 10,
+      "codeLenOffset": 12,
+      "codeOffset": 14,
+      "fields": [
+        { "key": "A15", "offset": 66, "type": "word" },
+        { "key": "A16", "offset": 46, "type": "float", "decimals": 3 },
+        { "key": "ELEC_OK", "offset": 68, "type": "word", "store": false },
+        { "key": "A17", "offset": 50, "type": "float", "decimals": 3 },
+        { "key": "A18", "offset": 54, "type": "float", "decimals": 3 }
+      ]
+    }
+  ],
+  "stat": {
+    "station": "03",
+    "table": "S_MES",
+    "fields": [
+      { "key": "S", "offset": 102, "type": "word" },
+      { "key": "W", "offset": 104, "type": "word" },
+      { "key": "T", "offset": 106, "type": "word" },
+      { "key": "Y", "offset": 108, "type": "int32" },
+      { "key": "N", "offset": 112, "type": "int32" }
+    ],
+    "triggerKeys": ["Y", "S"]
+  },
+  "rules": [
+    {
+      "whenKey": "ELEC_OK",
+      "op": "lt",
+      "value": 1,
+      "table": "MES_L04",
+      "keepKeys": ["A15", "A16"]
+    }
+  ]
+}

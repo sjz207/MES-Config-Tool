@@ -1,0 +1,31 @@
+{
+  "_说明": "YB2526 工位4（L04，旧机型名 YB2518-L04，工序：氦检）。由旧版 sqllite/plctcp.cpp parsePlc2518L4 逐字段换算：槽位 preID=word@0、ID=word@10（preID!=ID 且 ID>0 才产条）、码长=word@12、码内容=14 起；氦检值 A12=float@46，科学计数 2 位小数（旧版 QString::number(bytes2float(...), 'E', 2)）；模具号 M12=word@50 按 16 进制大写（旧版 .toUpper()）；极柱 CCD A51=word@52（int16 原样）。单槽位、无 tag、无 REPEAT 防重项（YB2512/YB2526 不需要重码功能，旧版亦无该逻辑）。产能块（旧表名 S_MES_2518 → 现 S_MES）：STATION=03（旧版硬编码，沿用）、S/W/T=word@102/104/106、Y=int32@108、N=int32@112，Y 或 S 变化才上报。注意旧版 N 的读取有笔误（bytes[2]/bytes[3] 都取 @114），按已确认口径不复刻笔误，此处按正确偏移 112/113/114/115 换算。SAVE 固定为 1（新解析器口径）。",
+  "name": "氦检",
+  "minLength": 150,
+  "slots": [
+    {
+      "idIndex": 0,
+      "preIdOffset": 0,
+      "idOffset": 10,
+      "codeLenOffset": 12,
+      "codeOffset": 14,
+      "fields": [
+        { "key": "A12", "offset": 46, "type": "float", "sci": true, "decimals": 2 },
+        { "key": "M12", "offset": 50, "type": "word", "hex": true },
+        { "key": "A51", "offset": 52, "type": "word" }
+      ]
+    }
+  ],
+  "stat": {
+    "station": "03",
+    "table": "S_MES",
+    "fields": [
+      { "key": "S", "offset": 102, "type": "word" },
+      { "key": "W", "offset": 104, "type": "word" },
+      { "key": "T", "offset": 106, "type": "word" },
+      { "key": "Y", "offset": 108, "type": "int32" },
+      { "key": "N", "offset": 112, "type": "int32" }
+    ],
+    "triggerKeys": ["Y", "S"]
+  }
+}

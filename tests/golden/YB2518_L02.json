@@ -1,0 +1,30 @@
+{
+  "_说明": "YB2518 氦检（L02）：单槽位，不写 M01。模具号 M12 取字 46 按 16 进制大写；氦检值 A12 取 offset 50 的 float，按科学计数 2 位小数。产能块在 102~115：S/W/T 各一字，Y 与 N 都是 int32。",
+  "name": "YB2518-L02 氦检",
+  "minLength": 150,
+  "slots": [
+    {
+      "idIndex": 0,
+      "preIdOffset": 0,
+      "idOffset": 10,
+      "codeLenOffset": 12,
+      "codeOffset": 14,
+      "fields": [
+        { "key": "M12", "offset": 46, "type": "word", "hex": true },
+        { "key": "A12", "offset": 50, "type": "float", "sci": true, "decimals": 2 }
+      ]
+    }
+  ],
+  "stat": {
+    "station": "02",
+    "table": "S_MES",
+    "fields": [
+      { "key": "S", "offset": 102, "type": "word" },
+      { "key": "W", "offset": 104, "type": "word" },
+      { "key": "T", "offset": 106, "type": "word" },
+      { "key": "Y", "offset": 108, "type": "int32" },
+      { "key": "N", "offset": 112, "type": "int32" }
+    ],
+    "triggerKeys": ["Y", "S"]
+  }
+}

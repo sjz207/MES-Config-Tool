@@ -1,0 +1,63 @@
+{
+  "_说明": "YB2526 工位5（L05，旧机型名 YB2518-L05，工序：电功能）。由旧版 sqllite/plctcp.cpp parsePlc2518L5 换算：槽位 preID=word@0、ID=word@10（preID!=ID 且 ID>0 才产条）、码长=word@12、码内容=14 起；当前工位号=word@54，按它分流：①=1 电功能上传 → A24=word@46、A16=float@58（小数 3 位），落本工位表 MES_L05，SAVE=0；②=3 平面度上传 → A19=float@62、A53..A60=float@66..94（均小数 3 位），落 MES_L06 表。新程序表名为机型无关的 MES_L0x，故「当前工位」字段 W1=word@54（store=false，只做条件判定不入库）：W1==1 → 电功能分支落 MES_L05；W1==3 → 平面度分支落 MES_L06（keepKeys 只保留该分支字段，ID/CODE/SAVE/UPLOAD 不受影响）。单槽位、无 tag、无产能块（旧版该工位无产能上报？——旧版 L05 有产能块，见下）。产能块（旧表名 S_MES_2518 → 现 S_MES）：STATION=04（旧版硬编码，沿用）、S/W/T=word@102/104/106、Y/N=int32@108/112，Y 或 S 变化才上报。旧版分支的 SAVE=0 与 SAVE=1 差异由新解析器固定为 SAVE=1，如需复刻 SAVE=0 请告知（新解析器暂不支持按规则改 SAVE）。W1 为 1/3 之外的值时旧版不产明细：末条规则为「抑制」规则（table 为空），命中即整条丢弃。",
+  "name": "电功能",
+  "minLength": 150,
+  "slots": [
+    {
+      "idIndex": 0,
+      "preIdOffset": 0,
+      "idOffset": 10,
+      "codeLenOffset": 12,
+      "codeOffset": 14,
+      "fields": [
+        { "key": "W1", "offset": 54, "type": "word", "store": false },
+        { "key": "A24", "offset": 46, "type": "word" },
+        { "key": "A16", "offset": 58, "type": "float", "decimals": 3 },
+        { "key": "A19", "offset": 62, "type": "float", "decimals": 3 },
+        { "key": "A53", "offset": 66, "type": "float", "decimals": 3 },
+        { "key": "A54", "offset": 70, "type": "float", "decimals": 3 },
+        { "key": "A55", "offset": 74, "type": "float", "decimals": 3 },
+        { "key": "A56", "offset": 78, "type": "float", "decimals": 3 },
+        { "key": "A57", "offset": 82, "type": "float", "decimals": 3 },
+        { "key": "A58", "offset": 86, "type": "float", "decimals": 3 },
+        { "key": "A59", "offset": 90, "type": "float", "decimals": 3 },
+        { "key": "A60", "offset": 94, "type": "float", "decimals": 3 }
+      ]
+    }
+  ],
+  "stat": {
+    "station": "04",
+    "table": "S_MES",
+    "fields": [
+      { "key": "S", "offset": 102, "type": "word" },
+      { "key": "W", "offset": 104, "type": "word" },
+      { "key": "T", "offset": 106, "type": "word" },
+      { "key": "Y", "offset": 108, "type": "int32" },
+      { "key": "N", "offset": 112, "type": "int32" }
+    ],
+    "triggerKeys": ["Y", "S"]
+  },
+  "rules": [
+    {
+      "whenKey": "W1",
+      "op": "eq",
+      "value": 1,
+      "table": "MES_L05",
+      "keepKeys": ["A24", "A16"]
+    },
+    {
+      "whenKey": "W1",
+      "op": "eq",
+      "value": 3,
+      "table": "MES_L06",
+      "keepKeys": ["A19", "A53", "A54", "A55", "A56", "A57", "A58", "A59", "A60"]
+    },
+    {
+      "whenKey": "W1",
+      "op": "ne",
+      "value": 1,
+      "table": "",
+      "keepKeys": []
+    }
+  ]
+}

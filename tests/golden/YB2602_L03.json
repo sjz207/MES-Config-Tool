@@ -1,0 +1,43 @@
+{
+  "_说明": "YB2602 电功能（L03）：单槽位，不写 M01。ELEC_OK（start+68）< 1 时该件判电功能 NG，改落 MES_YB2602_L04 表，只保留 A15（电流）与 A38（绝缘电阻）—— 注意 A38 在旧实现中先于判定写入，NG 时同样入库；A89/A93/A88 只在合格时写。ELEC_OK 本身 store=false，只做条件判定不入库。",
+  "name": "YB2602-L03 电功能",
+  "minLength": 150,
+  "slots": [
+    {
+      "idIndex": 0,
+      "preIdOffset": 0,
+      "idOffset": 10,
+      "codeLenOffset": 12,
+      "codeOffset": 14,
+      "fields": [
+        { "key": "A15", "offset": 66, "type": "word" },
+        { "key": "A38", "offset": 46, "type": "float", "decimals": 3 },
+        { "key": "ELEC_OK", "offset": 68, "type": "word", "store": false },
+        { "key": "A89", "offset": 50, "type": "float", "decimals": 3 },
+        { "key": "A93", "offset": 54, "type": "float", "decimals": 3 },
+        { "key": "A88", "offset": 58, "type": "float", "decimals": 3 }
+      ]
+    }
+  ],
+  "stat": {
+    "station": "03",
+    "table": "S_MES",
+    "fields": [
+      { "key": "S", "offset": 102, "type": "word" },
+      { "key": "W", "offset": 104, "type": "word" },
+      { "key": "T", "offset": 106, "type": "word" },
+      { "key": "Y", "offset": 108, "type": "int32" },
+      { "key": "N", "offset": 112, "type": "int32" }
+    ],
+    "triggerKeys": ["Y", "S"]
+  },
+  "rules": [
+    {
+      "whenKey": "ELEC_OK",
+      "op": "lt",
+      "value": 1,
+      "table": "MES_L04",
+      "keepKeys": ["A15", "A38"]
+    }
+  ]
+}

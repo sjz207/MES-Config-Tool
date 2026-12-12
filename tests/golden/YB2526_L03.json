@@ -1,0 +1,30 @@
+{
+  "_说明": "YB2526 工位3（L03，旧机型名 YB2518-L03，工序：组装）。由旧版 sqllite/plctcp.cpp parsePlc2518L3 逐字段换算：槽位 preID=word@0、ID=word@10（preID!=ID 且 ID>0 才产条）、码长=word@12、码内容=14 起；极柱正极功率 A65=word@78、极柱复极功率 A70=word@80（旧代码按 int16 原样输出）。单槽位、无 tag：不写 M01、无 REPEAT。产能块（旧表名 S_MES_2518 → 现 S_MES）：STATION=02（旧版硬编码，沿用）、S/W/T=word@102/104/106、Y/N=int32@108/112，Y 或 S 变化才上报。旧版 L03 表无 NG 转存逻辑（与 YB2518 不同），故无 rules。",
+  "name": "组装",
+  "minLength": 150,
+  "slots": [
+    {
+      "idIndex": 0,
+      "preIdOffset": 0,
+      "idOffset": 10,
+      "codeLenOffset": 12,
+      "codeOffset": 14,
+      "fields": [
+        { "key": "A65", "offset": 78, "type": "word" },
+        { "key": "A70", "offset": 80, "type": "word" }
+      ]
+    }
+  ],
+  "stat": {
+    "station": "02",
+    "table": "S_MES",
+    "fields": [
+      { "key": "S", "offset": 102, "type": "word" },
+      { "key": "W", "offset": 104, "type": "word" },
+      { "key": "T", "offset": 106, "type": "word" },
+      { "key": "Y", "offset": 108, "type": "int32" },
+      { "key": "N", "offset": 112, "type": "int32" }
+    ],
+    "triggerKeys": ["Y", "S"]
+  }
+}

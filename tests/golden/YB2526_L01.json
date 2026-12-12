@@ -1,0 +1,30 @@
+{
+  "_说明": "YB2526 工位1（L01，旧机型名 YB2518-L01，工序：防爆片）。由旧版硬编码解析器 sqllite/plctcp.cpp parsePlc2518L1 逐字段换算：槽位 preID=word@0、ID=word@10（preID!=ID 且 ID>0 才产条）、码长=word@12、码内容=14 起；检测值 A40=word@78、A61=word@80（旧代码按 int16 原样输出，故 type=word 且无 hex/sci/scale）。单槽位、无 tag：不写 M01 列、无 REPEAT 防重项（旧版无该逻辑）。产能块（旧版表名 S_MES_2518，现统一为 S_MES）：STATION=01（旧版硬编码）、S/W/T=word@102/104/106、Y/N=int32@108/112，Y 或 S 变化才上报（对应旧版 MES_PreID/MES_State 比较）。数据区最小长度 150 字节；需 118 字节，读取字数留空自动推导。",
+  "name": "防爆片",
+  "minLength": 150,
+  "slots": [
+    {
+      "idIndex": 0,
+      "preIdOffset": 0,
+      "idOffset": 10,
+      "codeLenOffset": 12,
+      "codeOffset": 14,
+      "fields": [
+        { "key": "A40", "offset": 78, "type": "word" },
+        { "key": "A61", "offset": 80, "type": "word" }
+      ]
+    }
+  ],
+  "stat": {
+    "station": "01",
+    "table": "S_MES",
+    "fields": [
+      { "key": "S", "offset": 102, "type": "word" },
+      { "key": "W", "offset": 104, "type": "word" },
+      { "key": "T", "offset": 106, "type": "word" },
+      { "key": "Y", "offset": 108, "type": "int32" },
+      { "key": "N", "offset": 112, "type": "int32" }
+    ],
+    "triggerKeys": ["Y", "S"]
+  }
+}

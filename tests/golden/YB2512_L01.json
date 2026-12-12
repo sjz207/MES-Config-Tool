@@ -1,0 +1,20 @@
+{
+  "_说明": "YB2512 氦检（L01，唯一采集工位）。由旧版 F:/WORK/GitHub/MES-YB2512/sqllite/plctcp.cpp parsePlc2404L2（frmmain 以 YB2404_L02 绑定该解析器、页签名「氦检」、PLC 起始地址 D4101）逐字段换算。注意该旧解析器与现行配置驱动解析器有三处结构性差异，未逐字节复刻，按现行字段语义换算：① 旧版 ID 是 int32（@8~@11，preID 同为 int32 @0~@3），现行槽位 ID 是 word，故按低字（@10）取 ID、@0 取 preID；② 旧版字段顺序为 A12→M01→CODE→A10→A11，码长字在 @20、码内容在 @22 起；③ 旧版无产能上报（整段注释），故本布局无 stat 块。字段：氦检值 A12=float@12（科学计数 2 位）、模具号 M01=word@18（16 进制大写）、码长=word@20、码内容=@22 起、密封圈计数 A10=int32@54、压力结果 A11=int32@58。新件判定：preID != ID 且 ID > 0。单槽位、无 tag、无 REPEAT 防重项（YB2512/YB2526 不需要重码功能，旧版亦无该逻辑）。SAVE 固定为 1（新解析器口径）。数据区最小长度 150 字节；需 64 字节 = 32 字，读取字数留空自动推导。",
+  "name": "氦检",
+  "minLength": 150,
+  "slots": [
+    {
+      "idIndex": 0,
+      "preIdOffset": 0,
+      "idOffset": 10,
+      "codeLenOffset": 20,
+      "codeOffset": 22,
+      "fields": [
+        { "key": "A12", "offset": 12, "type": "float", "sci": true, "decimals": 2 },
+        { "key": "M01", "offset": 18, "type": "word", "hex": true },
+        { "key": "A10", "offset": 54, "type": "int32" },
+        { "key": "A11", "offset": 58, "type": "int32" }
+      ]
+    }
+  ]
+}

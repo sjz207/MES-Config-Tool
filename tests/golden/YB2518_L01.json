@@ -1,0 +1,61 @@
+{
+  "_说明": "YB2518 焊接组装（L01）：3 个刻码槽位 A/B/C，槽距 48 字节（比 YB2602 宽 4 字节）。字段 A01/A02 = 原始字 - 65 + 10（刻码等级 ×2），A19 = int32/1000（国内机裸壳总高）。产能块整体后移到 162 起，数据区最长到 175，需 176 字节 = 88 字；PlcReadWords 留空即可自动推导，无需手填（写死 90 字虽也可用，但多读 2 字无必要）。",
+  "name": "YB2518-L01 焊接组装",
+  "minLength": 150,
+  "slots": [
+    {
+      "tag": "A",
+      "idIndex": 0,
+      "preIdOffset": 0,
+      "idOffset": 10,
+      "codeLenOffset": 12,
+      "codeOffset": 14,
+      "repeat": true,
+      "fields": [
+        { "key": "A01", "offset": 47, "type": "word", "bias": -65, "add": 10 },
+        { "key": "A02", "offset": 51, "type": "word", "bias": -65, "add": 10 },
+        { "key": "A19", "offset": 54, "type": "int32", "scale": 0.001, "decimals": 3 }
+      ]
+    },
+    {
+      "tag": "B",
+      "idIndex": 1,
+      "preIdOffset": 2,
+      "idOffset": 58,
+      "codeLenOffset": 60,
+      "codeOffset": 62,
+      "repeat": true,
+      "fields": [
+        { "key": "A01", "offset": 95, "type": "word", "bias": -65, "add": 10 },
+        { "key": "A02", "offset": 99, "type": "word", "bias": -65, "add": 10 },
+        { "key": "A19", "offset": 102, "type": "int32", "scale": 0.001, "decimals": 3 }
+      ]
+    },
+    {
+      "tag": "C",
+      "idIndex": 2,
+      "preIdOffset": 4,
+      "idOffset": 106,
+      "codeLenOffset": 108,
+      "codeOffset": 110,
+      "repeat": true,
+      "fields": [
+        { "key": "A01", "offset": 143, "type": "word", "bias": -65, "add": 10 },
+        { "key": "A02", "offset": 147, "type": "word", "bias": -65, "add": 10 },
+        { "key": "A19", "offset": 150, "type": "int32", "scale": 0.001, "decimals": 3 }
+      ]
+    }
+  ],
+  "stat": {
+    "station": "01",
+    "table": "S_MES",
+    "fields": [
+      { "key": "S", "offset": 162, "type": "word" },
+      { "key": "W", "offset": 164, "type": "word" },
+      { "key": "T", "offset": 166, "type": "word" },
+      { "key": "Y", "offset": 168, "type": "int32" },
+      { "key": "N", "offset": 172, "type": "int32" }
+    ],
+    "triggerKeys": ["Y", "S"]
+  }
+}
