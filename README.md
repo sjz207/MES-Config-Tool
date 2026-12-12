@@ -12,6 +12,8 @@ npm run build        # 产出 dist/
 
 `dist/index.html` 可直接双击离线打开（`base: './'`，无需 HTTP 服务）。Chrome / Edge 下会调用原生文件选择器；其他环境自动降级为 `<input type=file>` + 下载。
 
+也可在线使用：**https://sjz207.github.io/MES-Config-Tool/**（GitHub Pages，推送到 master 后由 Actions 自动构建部署）。在线版同样纯前端、不上传任何配置数据——所有文件读写都在本机浏览器完成。
+
 ## 工作流
 
 1. **导入**：点「导入布局 JSON」选 `<机型>_L01.json` 这类文件，或「导入设备档案」直接打开现成的 `.mesprofile` 反向编辑。
