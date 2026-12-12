@@ -21,6 +21,19 @@ const state = reactive<AppState>(emptyState())
 const currentIndex = ref(0)
 const current = computed(() => state.stations[currentIndex.value] ?? null)
 
+// 槽位折叠面板：导入/新增后默认全部展开，避免字段藏在折叠里看起来像空的
+const openSlots = ref<string[]>([])
+function expandAllSlots(): void {
+  openSlots.value = (current.value?.layout.slots ?? []).map((_, i) => String(i))
+}
+function watchSlots(): void {
+  // el-collapse-item 的 name 是 String(si)，新增槽位后补进展开列表
+  const n = current.value?.layout.slots.length ?? 0
+  const set = new Set(openSlots.value)
+  for (let i = 0; i < n; i++) set.add(String(i))
+  openSlots.value = [...set]
+}
+
 const issues = computed(() => state.stations.flatMap((s, i) =>
   validateLayout(s.layout, `${s.table}（第 ${i + 1} 工位）`)))
 const errors = computed(() => issues.value.filter((x) => x.level === 'error'))
@@ -53,7 +66,10 @@ const statEnabled = computed({
   },
 })
 
-function selectStation(i: number): void { currentIndex.value = i }
+function selectStation(i: number): void {
+  currentIndex.value = i
+  expandAllSlots()
+}
 
 function addStation(): void {
   const used = new Set(state.stations.map((s) => s.table))
@@ -68,6 +84,7 @@ function addStation(): void {
     layout: emptyLayout(),
   })
   currentIndex.value = state.stations.length - 1
+  expandAllSlots()
 }
 
 function removeStation(i: number): void {
@@ -75,6 +92,7 @@ function removeStation(i: number): void {
   if (currentIndex.value >= state.stations.length) {
     currentIndex.value = Math.max(0, state.stations.length - 1)
   }
+  expandAllSlots()
 }
 
 function addSlot(): void {
@@ -84,6 +102,7 @@ function addSlot(): void {
     tag: '', idIndex: slots.length, preIdOffset: -1,
     idOffset: 10, codeLenOffset: 12, codeOffset: 14, fields: [],
   } as SlotSpec)
+  watchSlots()
 }
 
 function removeSlot(i: number): void {
@@ -137,6 +156,7 @@ async function importLayout(): Promise<void> {
   if (idx >= 0) state.stations[idx] = entry
   else state.stations.push(entry)
   currentIndex.value = idx >= 0 ? idx : state.stations.length - 1
+  expandAllSlots()
   ElMessage.success(`已导入 ${picked.name}${idx >= 0 ? '（覆盖同工位）' : ''}`)
 }
 
@@ -154,6 +174,7 @@ async function importProfile(): Promise<void> {
   }
   Object.assign(state, stateFromProfile(obj as ReturnType<typeof buildProfile>))
   currentIndex.value = 0
+  expandAllSlots()
   ElMessage.success(`已导入档案 ${picked.name}`)
 }
 
@@ -177,6 +198,7 @@ async function exportProfile(): Promise<void> {
 function resetAll(): void {
   Object.assign(state, emptyState())
   currentIndex.value = 0
+  openSlots.value = []
 }
 </script>
 
@@ -272,7 +294,7 @@ function resetAll(): void {
                   <el-button link type="primary" size="small" @click="addSlot">+ 添加槽位</el-button>
                 </div>
               </template>
-              <el-collapse>
+              <el-collapse v-model="openSlots">
                 <el-collapse-item v-for="(slot, si) in current.layout.slots" :key="si" :name="String(si)">
                   <template #title>
                     <span class="slot-title">
